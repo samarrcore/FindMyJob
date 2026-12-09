@@ -9,7 +9,7 @@ from pathlib import Path
 
 from jobmatch.config import CompanyConfig, load_companies, load_scoring
 from jobmatch.match import evaluate_job, extract_resume_skills, load_resume_text
-from jobmatch.report import print_ranked_report, write_ranked_csv
+from jobmatch.report import append_history, print_ranked_report, write_ranked_csv
 from jobmatch.sources.base import Source, SourceError
 from jobmatch.sources.greenhouse import GreenhouseSource
 from jobmatch.store import JobStore
@@ -109,6 +109,8 @@ def run_rank(
 
     write_ranked_csv(ranked, output_path)
     logger.info("Wrote %d ranked jobs to %s", len(ranked), output_path)
+    if ranked:
+        append_history(ranked)
     print_ranked_report(
         ranked,
         total_fetched=total_fetched if total_fetched is not None else stats["total"],

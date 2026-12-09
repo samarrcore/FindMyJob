@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import csv
+import logging
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import openpyxl
+
+logger = logging.getLogger(__name__)
+
 CSV_COLUMNS = ["rank", "score", "company", "title", "location", "posted", "url"]
+HISTORY_COLUMNS = ["run_at", "rank", "score", "company", "title", "location", "posted", "url"]
 
 
 def write_ranked_csv(jobs: list[dict[str, Any]], output_path: Path) -> None:
@@ -27,6 +34,52 @@ def write_ranked_csv(jobs: list[dict[str, Any]], output_path: Path) -> None:
                     job["url"],
                 ]
             )
+
+
+def append_history(
+    ranked_jobs: list[dict[str, Any]],
+    path: Path | str = "output/history.xlsx",
+) -> None:
+    """Append ranked jobs from a run to an Excel workbook sheet named 'runs'."""
+    history_path = Path(path)
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    run_at = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    try:
+        if history_path.exists():
+            wb = openpyxl.load_workbook(history_path)
+            if "runs" in wb.sheetnames:
+                ws = wb["runs"]
+            else:
+                ws = wb.create_sheet("runs")
+                ws.append(HISTORY_COLUMNS)
+        else:
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "runs"
+            ws.append(HISTORY_COLUMNS)
+
+        for idx, job in enumerate(ranked_jobs, start=1):
+            ws.append(
+                [
+                    run_at,
+                    idx,
+                    round(float(job["score"]), 1),
+                    job["company"],
+                    job["title"],
+                    job.get("location") or "",
+                    _format_posted(job.get("posted_at")),
+                    job["url"],
+                ]
+            )
+
+        wb.save(history_path)
+    except PermissionError:
+        logger.warning(
+            "History was not saved to %s (file may be open in Excel). "
+            "Close Excel and repeat the run to record history.",
+            history_path,
+        )
 
 
 def print_ranked_report(
