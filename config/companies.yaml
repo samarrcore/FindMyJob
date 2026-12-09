@@ -26,3 +26,18 @@ companies:
   - name: 100ms
     ats: lever
     token: 100ms
+  - name: Outmarket AI
+    ats: ashby
+    token: outmarket
+  - name: Arcesium
+    ats: greenhouse
+    token: arcesiumllc
+  - name: Emergent Labs
+    ats: greenhouse
+    token: emergentlabsinc
+  - name: Build AI
+    ats: ashby
+    token: build-ai
+  - name: Interview Kickstart
+    ats: ashby
+    token: interview-kickstart
