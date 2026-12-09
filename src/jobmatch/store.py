@@ -104,6 +104,13 @@ class JobStore:
         )
         return [dict(row) for row in cur.fetchall()]
 
+    def reset_scores(self) -> None:
+        """Clear score, score_detail, and filtered_out for all jobs."""
+        self._conn.execute(
+            "UPDATE jobs SET score = NULL, score_detail = NULL, filtered_out = NULL"
+        )
+        self._conn.commit()
+
     def update_score(
         self,
         job_id: int,

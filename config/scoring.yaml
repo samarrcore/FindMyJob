@@ -1,8 +1,8 @@
 resume: resumes/main.md
 
 hard_filters:
-  exclude_title_keywords: [senior, sr., principal, staff, lead, manager, director, architect]
-  exclude_description_keywords: ["10+ years", "8+ years", "7+ years", "5+ years", "security clearance"]
+  exclude_title_keywords: [senior, sr., principal, staff, lead, manager, director, architect, ii, iii, "2", "3"]
+  exclude_description_keywords: ["10+ years", "8+ years", "7+ years", "5+ years", "4+ years", "3+ years", "security clearance"]
   locations_any_of: [remote, bengaluru, bangalore, hyderabad, chennai, pune, india]
   max_job_age_days: 14
 

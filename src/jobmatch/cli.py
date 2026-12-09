@@ -70,14 +70,16 @@ def run_fetch(companies_path: Path, db_path: Path) -> tuple[int, int]:
     return total_fetched, failed_sources
 
 
-def run_score(scoring_path: Path, db_path: Path) -> int:
-    """Score all unscored jobs in SQLite against the resume and scoring config."""
+def run_score(scoring_path: Path, db_path: Path, *, rescore: bool = False) -> int:
+    """Score unscored jobs (or all jobs when rescore=True) in SQLite."""
     cfg = load_scoring(scoring_path)
     resume_text = load_resume_text(cfg.resume)
     resume_skills = extract_resume_skills(resume_text, cfg)
     logger.debug("Resume skills matched: must=%s nice=%s", resume_skills[0], resume_skills[1])
 
     with JobStore(db_path) as store:
+        if rescore:
+            store.reset_scores()
         unscored = store.get_unscored_jobs()
         for job in unscored:
             result = evaluate_job(job, cfg, resume_skills)
@@ -122,7 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     for cmd in ("fetch", "score", "rank", "run"):
-        subparsers.add_parser(cmd)
+        sub = subparsers.add_parser(cmd)
+        if cmd in ("score", "run"):
+            sub.add_argument(
+                "--rescore",
+                action="store_true",
+                help="Reset and recompute scores and filters for all stored jobs",
+            )
     return parser
 
 
@@ -135,12 +143,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "fetch":
         run_fetch(DEFAULT_COMPANIES_PATH, DEFAULT_DB_PATH)
     elif args.command == "score":
-        run_score(DEFAULT_SCORING_PATH, DEFAULT_DB_PATH)
+        run_score(DEFAULT_SCORING_PATH, DEFAULT_DB_PATH, rescore=args.rescore)
     elif args.command == "rank":
         run_rank(DEFAULT_SCORING_PATH, DEFAULT_DB_PATH, DEFAULT_OUTPUT_PATH)
     elif args.command == "run":
         fetched, failed = run_fetch(DEFAULT_COMPANIES_PATH, DEFAULT_DB_PATH)
-        run_score(DEFAULT_SCORING_PATH, DEFAULT_DB_PATH)
+        run_score(DEFAULT_SCORING_PATH, DEFAULT_DB_PATH, rescore=args.rescore)
         run_rank(
             DEFAULT_SCORING_PATH,
             DEFAULT_DB_PATH,

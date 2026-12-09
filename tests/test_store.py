@@ -36,3 +36,19 @@ def test_upsert_deduplicates_and_updates_last_seen(tmp_path: Path) -> None:
         assert len(rows) == 1
         assert rows[0]["fetched_at"] == first_ts
         assert rows[0]["last_seen_at"] == second_ts
+
+
+def test_reset_scores_clears_existing_scores_for_rescore(tmp_path: Path) -> None:
+    db_path = tmp_path / "jobs.db"
+    with JobStore(db_path) as store:
+        store.upsert_jobs([_make_job("2026-12-01T12:00:00+00:00")])
+        row = store.get_unscored_jobs()[0]
+        store.update_score(int(row["id"]), 80.0, {"skills": 1.0}, None)
+        assert store.get_unscored_jobs() == []
+
+        store.reset_scores()
+        reset_rows = store.get_unscored_jobs()
+        assert len(reset_rows) == 1
+        assert reset_rows[0]["score"] is None
+        assert reset_rows[0]["score_detail"] is None
+        assert reset_rows[0]["filtered_out"] is None
