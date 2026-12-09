@@ -1,0 +1,29 @@
+resume: resumes/main.md
+
+hard_filters:
+  exclude_title_keywords: [senior, sr., principal, staff, lead, manager, director, architect]
+  exclude_description_keywords: ["10+ years", "8+ years", "7+ years", "5+ years", "security clearance"]
+  locations_any_of: [remote, bengaluru, bangalore, hyderabad, chennai, pune, india]
+  max_job_age_days: 14
+
+target_titles:
+  - qa automation engineer
+  - sdet
+  - software engineer intern
+  - full stack developer
+  - mobile developer
+  - ml engineer
+
+skills:
+  must_have: [python, sql, react native]
+  nice_to_have: [docker, fastapi, pandas, expo, javascript, typescript, java, postgresql, figma]
+
+weights:
+  skills: 0.50
+  title: 0.25
+  location: 0.10
+  recency: 0.15
+
+output:
+  top_n: 25
+  min_score: 30

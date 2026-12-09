@@ -1,0 +1,28 @@
+companies:
+  - name: Bolna AI
+    ats: ashby
+    token: bolna
+  - name: Sarvam AI
+    ats: ashby
+    token: sarvam
+  - name: Composio
+    ats: ashby
+    token: composio
+  - name: Razorpay
+    ats: greenhouse
+    token: razorpaysoftwareprivatelimited
+  - name: Enterpret
+    ats: greenhouse
+    token: enterpret
+  - name: CommerceIQ
+    ats: greenhouse
+    token: commerceiq
+  - name: Prodigal
+    ats: greenhouse
+    token: prodigal
+  - name: AiPrise
+    ats: ashby
+    token: aiprise
+  - name: 100ms
+    ats: lever
+    token: 100ms
