@@ -9,3 +9,4 @@ __pycache__/
 resumes/*.md
 logs/
 run_jobmatch.bat
+SESSION_LOG.md
