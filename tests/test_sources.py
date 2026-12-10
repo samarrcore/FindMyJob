@@ -43,6 +43,9 @@ def test_lever_fixture_parsing() -> None:
     assert job.location == "Bengaluru"
     assert job.url.startswith("https://jobs.lever.co/")
     assert "AI Engineer" in job.description
+    assert "Responsibilities" in job.description
+    assert "Python" in job.description
+    assert "<" not in job.description
     assert job.posted_at is not None
     assert job.posted_at.endswith("+00:00")
     assert job.fetched_at == FETCHED_AT

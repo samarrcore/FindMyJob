@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from jobmatch.normalize import Job, clean_text, to_iso8601, utc_now_iso
+from jobmatch.normalize import Job, clean_text, strip_html, to_iso8601, utc_now_iso
 from jobmatch.sources.base import Source, SourceError, fetch_json
 
 LEVER_URL = "https://api.lever.co/v0/postings/{token}?mode=json"
@@ -34,9 +34,21 @@ class LeverSource(Source):
                     title=clean_text(item.get("text")),
                     location=location,
                     url=str(item.get("hostedUrl") or ""),
-                    description=clean_text(item.get("descriptionPlain")),
+                    description=_build_description(item),
                     posted_at=to_iso8601(item.get("createdAt")),
                     fetched_at=fetched_at,
                 )
             )
         return jobs
+
+
+def _build_description(item: dict[str, Any]) -> str:
+    """Combine Lever plain description, structured lists, and additional text."""
+    parts = [clean_text(item.get("descriptionPlain"))]
+    for entry in item.get("lists") or []:
+        if not isinstance(entry, dict):
+            continue
+        parts.append(clean_text(entry.get("text")))
+        parts.append(strip_html(entry.get("content")))
+    parts.append(clean_text(item.get("additionalPlain")))
+    return " ".join(part for part in parts if part)

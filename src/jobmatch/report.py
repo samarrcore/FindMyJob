@@ -9,11 +9,27 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
+from openpyxl.styles import Alignment
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.worksheet import Worksheet
 
 logger = logging.getLogger(__name__)
 
 CSV_COLUMNS = ["rank", "score", "company", "title", "location", "posted", "url"]
-HISTORY_COLUMNS = ["run_at", "rank", "score", "company", "title", "location", "posted", "url"]
+HISTORY_COLUMNS = [
+    "run_at",
+    "rank",
+    "score",
+    "company",
+    "applied",
+    "title",
+    "location",
+    "posted",
+    "url",
+]
+APPLIED_COL_IDX = 5
+APPLIED_UNCHECKED = "☐"
+APPLIED_VALIDATION_FORMULA = '"☐,☑"'
 
 
 def write_ranked_csv(jobs: list[dict[str, Any]], output_path: Path) -> None:
@@ -50,6 +66,7 @@ def append_history(
             wb = openpyxl.load_workbook(history_path)
             if "runs" in wb.sheetnames:
                 ws = wb["runs"]
+                _ensure_applied_column(ws)
             else:
                 ws = wb.create_sheet("runs")
                 ws.append(HISTORY_COLUMNS)
@@ -66,13 +83,18 @@ def append_history(
                     idx,
                     round(float(job["score"]), 1),
                     job["company"],
+                    APPLIED_UNCHECKED,
                     job["title"],
                     job.get("location") or "",
                     _format_posted(job.get("posted_at")),
                     job["url"],
                 ]
             )
+            ws.cell(row=ws.max_row, column=APPLIED_COL_IDX).alignment = Alignment(
+                horizontal="center"
+            )
 
+        _ensure_applied_validation(ws)
         wb.save(history_path)
     except PermissionError:
         logger.warning(
@@ -80,6 +102,30 @@ def append_history(
             "Close Excel and repeat the run to record history.",
             history_path,
         )
+
+
+def _ensure_applied_column(ws: Worksheet) -> None:
+    """Insert the 'applied' checkbox column after 'company' on legacy sheets."""
+    headers = [cell.value for cell in ws[1]]
+    if "applied" in headers:
+        return
+    ws.insert_cols(APPLIED_COL_IDX)
+    ws.cell(row=1, column=APPLIED_COL_IDX, value="applied")
+    for row_idx in range(2, ws.max_row + 1):
+        cell = ws.cell(row=row_idx, column=APPLIED_COL_IDX, value=APPLIED_UNCHECKED)
+        cell.alignment = Alignment(horizontal="center")
+
+
+def _ensure_applied_validation(ws: Worksheet) -> None:
+    """Attach or extend the ☐/☑ dropdown validation on the 'applied' column."""
+    target_range = f"E2:E{max(ws.max_row, 1000)}"
+    for dv in ws.data_validations.dataValidation:
+        if dv.formula1 == APPLIED_VALIDATION_FORMULA:
+            dv.sqref = target_range
+            return
+    dv = DataValidation(type="list", formula1=APPLIED_VALIDATION_FORMULA, allow_blank=True)
+    dv.add(target_range)
+    ws.add_data_validation(dv)
 
 
 def print_ranked_report(
